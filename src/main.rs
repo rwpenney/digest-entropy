@@ -1,21 +1,22 @@
 use digest_entropy::{
-    datagen::Seq128,
     stats::HashHistograms };
 
+#[derive(clap::Parser)]
+#[command(version)]
+struct Cli {
+    /// Number of hash sampls
+    #[arg(short='n', long, default_value_t=1000)]
+    n_samples: usize,
+}
+
+
 fn main() {
+    use clap::Parser;
     use sha1::Digest;
 
-    let mut seq = Seq128::default();
+    let opts = Cli::parse();
 
-    seq.iter()
-       .take(16)
-       .map(|v| v.iter()
-                 .map(|b| format!("{b:02x}"))
-                 .collect::<Vec<_>>()
-                 .join(""))
-       .for_each(|hex| println!("{}", hex));
-
-    let h0 = HashHistograms::new(sha1::Sha1::new(), 1<<20);
+    let h0 = HashHistograms::new(sha1::Sha1::new(), opts.n_samples);
     //println!("Counts: {:?}", h0);
-    println!("Entropies: {:?}", h0.entropies());
+    println!("{}", h0.report_entropies("", 2.0));
 }
