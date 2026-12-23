@@ -1,10 +1,12 @@
 [package]
 name = "digest-entropy"
-version = "0.0.2"
+version = "0.0.3"
 edition = "2024"
 
 [dependencies]
 clap = { version = "4.6", features = ["derive"] }
 digest = "0.11"
-hybrid-array = "0.4"
+md-5 = "0.11"
 sha1 = "0.11"
+sha2 = "0.11"
+sha3 = "0.11"
