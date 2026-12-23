@@ -1,15 +1,15 @@
 /// Crude pseudo-random byte-array generator
 ///
-/// This is intended to produce a deterministic sequence of length-16 byte arrays
+/// This is intended to produce a deterministic sequence of 16-byte arrays
 /// suitable for passing to a cryptographic digest algorithm. There is no
 /// requirement that the input byte sequence should have good statistical properties,
 /// althought this mechanism should produce successive 128-bit values that
-/// typically differ in about 30 bits, and whose initial value is an arbitrary
-/// 128-bit constant.
+/// typically differ in about 30 bits before any rotations,
+/// and whose initial value is an arbitrary 128-bit constant.
 pub struct Seq128 {
     x: u64,
     y: u64,
-
+    rot: u32,
     buff: [u8; 16],
 }
 
@@ -17,17 +17,23 @@ impl Seq128 {
     pub fn step(&mut self) -> &[u8] {
         use std::ptr::copy;
 
-        self.x += 1062563;          // prime O(2^20)
-        self.y += 1099511648461;    // prime O(2^40)
+        self.x = self.x.wrapping_add(1062563);          // prime O(2^20)
+        self.y = self.y.wrapping_add(1099511648461);    // prime O(2^40)
+        self.rot = (self.rot + 1) & 0x3f;
 
         unsafe {
-            copy(self.x.to_le_bytes().as_ptr(),
+            copy(self.x.rotate_left(self.rot).to_le_bytes().as_ptr(),
                  self.buff[..8].as_mut_ptr(), 8);
-            copy(self.y.to_be_bytes().as_ptr(),
+            copy(self.y.rotate_right(self.rot).to_be_bytes().as_ptr(),
                  self.buff[8..].as_mut_ptr(), 8);
         }
+        // FIXME - check whether rotation significantly reduces sequence length
 
         &self.buff
+    }
+
+    pub fn iter<'a>(&'a mut self) -> Seq128Iter<'a> {
+        Seq128Iter { seq: self }
     }
 }
 
@@ -36,7 +42,45 @@ impl Default for Seq128 {
         Seq128 {
             x: 0x3f88dc55ddf3ce55,
             y: 0xcf589e02bf83df24,
+            rot: 0,
             buff: [0; 16],
         }
+    }
+}
+
+pub struct Seq128Iter<'a> {
+    seq: &'a mut Seq128,
+}
+
+impl<'a> Iterator for Seq128Iter<'a> {
+    type Item = Vec<u8>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        Some(self.seq.step().to_vec())
+    }
+}
+
+
+#[cfg(test)]
+mod test {
+    use super::*;
+    use std::collections::HashSet;
+
+    #[test]
+    fn seqlen() {
+        const N_STEPS: usize = 1 << 20;
+
+        let mut seq = Seq128::default();
+        let mut xs = HashSet::new();
+        let mut ys = HashSet::new();
+
+        for _ in 0..N_STEPS {
+            xs.insert(seq.x);
+            ys.insert(seq.x);
+            seq.step();
+        }
+
+        assert_eq!(xs.len(), N_STEPS);
+        assert_eq!(ys.len(), N_STEPS);
     }
 }
