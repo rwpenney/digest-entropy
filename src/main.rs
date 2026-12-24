@@ -20,11 +20,18 @@ use digest_entropy::{
 
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, clap::ValueEnum)]
 enum DigestAlgo {
+    Blake2b512,
+    Blake2s256,
+    Md2,
+    Md4,
     Md5,
+    Ripemd160,
+    Ripemd320,
     Sha1,
     Sha256,
     Sha512,
     Sha3_256,
+    Whirlpool,
 }
 
 impl DigestAlgo {
@@ -32,8 +39,20 @@ impl DigestAlgo {
         use DigestAlgo::*;
 
         match self {
+            Blake2b512 =>
+                Box::new(blake2::Blake2b512::new()),
+            Blake2s256 =>
+                Box::new(blake2::Blake2s256::new()),
+            Md2 =>
+                Box::new(md2::Md2::new()),
+            Md4 =>
+                Box::new(md4::Md4::new()),
             Md5 =>
                 Box::new(md5::Md5::new()),
+            Ripemd160 =>
+                Box::new(ripemd::Ripemd160::new()),
+            Ripemd320 =>
+                Box::new(ripemd::Ripemd320::new()),
             Sha1 =>
                 Box::new(sha1::Sha1::new()),
             Sha256 =>
@@ -42,6 +61,8 @@ impl DigestAlgo {
                 Box::new(sha2::Sha512::new()),
             Sha3_256 =>
                 Box::new(sha3::Sha3_256::new()),
+            Whirlpool =>
+                Box::new(whirlpool::Whirlpool::new()),
         }
     }
 }

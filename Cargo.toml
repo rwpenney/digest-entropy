@@ -1,6 +1,6 @@
 [package]
 name = "digest-entropy"
-version = "0.0.5"
+version = "0.0.6"
 edition = "2024"
 authors = ["RW Penney"]
 readme = "README.md"
@@ -12,7 +12,12 @@ description = "Analysis of cryptographic hash-function entropy"
 [dependencies]
 clap = { version = "4.6", features = ["derive"] }
 digest = "0.11"
+blake2 = "0.11"
+md2 = "0.11"
+md4 = "0.11"
 md-5 = "0.11"
+ripemd = "0.2"
 sha1 = "0.11"
 sha2 = "0.11"
 sha3 = "0.11"
+whirlpool = "0.11"
