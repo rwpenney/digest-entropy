@@ -1,7 +1,13 @@
 [package]
 name = "digest-entropy"
-version = "0.0.3"
+version = "0.0.4"
 edition = "2024"
+authors = ["RW Penney"]
+readme = "README.md"
+license = "Apache-2.0"
+keywords = ["crypto", "hash"]
+categories = ["cryptography"]
+description = "Analysis of cryptographic hash-function entropy"
 
 [dependencies]
 clap = { version = "4.6", features = ["derive"] }
