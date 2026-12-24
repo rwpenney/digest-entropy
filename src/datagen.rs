@@ -70,22 +70,39 @@ impl Default for Seq128 {
     }
 }
 
-pub struct Seq128Iter {
-    seq: Seq128,
-}
-
-impl Iterator for Seq128Iter {
+impl Iterator for Seq128 {
     type Item = Vec<u8>;
 
     fn next(&mut self) -> Option<Self::Item> {
-        Some(self.seq.step().to_vec())
+        Some(self.step().to_vec())
     }
 }
 
 impl DataGenerator for Seq128 {
-    fn iter(&self) -> DataIterator {
-        Box::new(Seq128Iter { seq: *self })
+    fn iter(&self) -> DataIterator { Box::new(*self) }
+}
+
+
+#[derive(Clone, Debug, Default)]
+pub struct Gray48 {
+    n: u64,
+}
+
+impl Copy for Gray48 {}
+
+impl Iterator for Gray48 {
+    type Item = Vec<u8>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        let g = self.n ^ (self.n >> 1);
+        self.n += 1;
+
+        Some(g.to_be_bytes()[2..].to_vec())
     }
+}
+
+impl DataGenerator for Gray48 {
+    fn iter(&self) -> DataIterator { Box::new(*self) }
 }
 
 
@@ -95,7 +112,7 @@ mod test {
     use std::collections::HashSet;
 
     #[test]
-    fn seqlen() {
+    fn seq128len() {
         const N_STEPS: usize = 1 << 20;
 
         let mut seq = Seq128::default();
@@ -110,5 +127,20 @@ mod test {
 
         assert_eq!(xs.len(), N_STEPS);
         assert_eq!(ys.len(), N_STEPS);
+    }
+
+    #[test]
+    fn gray48() {
+        let seq = Gray48::default().iter().take(8).collect::<Vec<_>>();
+
+        assert_eq!(seq.len(), 8);
+        assert_eq!(seq[0], vec![0, 0, 0, 0, 0, 0]);
+        assert_eq!(seq[1], vec![0, 0, 0, 0, 0, 1]);
+        assert_eq!(seq[2], vec![0, 0, 0, 0, 0, 3]);
+        assert_eq!(seq[3], vec![0, 0, 0, 0, 0, 2]);
+        assert_eq!(seq[4], vec![0, 0, 0, 0, 0, 6]);
+        assert_eq!(seq[5], vec![0, 0, 0, 0, 0, 7]);
+        assert_eq!(seq[6], vec![0, 0, 0, 0, 0, 5]);
+        assert_eq!(seq[7], vec![0, 0, 0, 0, 0, 4]);
     }
 }
