@@ -15,7 +15,7 @@ Typical usage is:
 This will apply an MD5 hash to one million pseudo-random 128-bit sequences,
 and compute the Shannon entropy of each successive byte in the resulting hash.
 Each of those entropies should be only slightly less than 8,
-with the application would report any byte positions which has an entropy
+while the application would highlight any byte positions which has an entropy
 lower than is expected given the chosen number of samples.
 
 When one billion samples of SHA256 are analysed, a typical output is as follows:

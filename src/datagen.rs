@@ -1,3 +1,26 @@
+/*
+    Copyright 2026 RW Penney
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+ */
+
+pub type DataIterator = Box<dyn Iterator<Item=Vec<u8>>>;
+
+pub trait DataGenerator {
+    fn iter(&self) -> DataIterator;
+}
+
+
 /// Crude pseudo-random byte-array generator
 ///
 /// This is intended to produce a deterministic sequence of 16-byte arrays
@@ -6,6 +29,7 @@
 /// althought this mechanism should produce successive 128-bit values that
 /// typically differ in about 30 bits before any rotations,
 /// and whose initial value is an arbitrary 128-bit constant.
+#[derive(Clone, Debug)]
 pub struct Seq128 {
     x: u64,
     y: u64,
@@ -31,11 +55,9 @@ impl Seq128 {
 
         &self.buff
     }
-
-    pub fn iter<'a>(&'a mut self) -> Seq128Iter<'a> {
-        Seq128Iter { seq: self }
-    }
 }
+
+impl Copy for Seq128 {}
 
 impl Default for Seq128 {
     fn default() -> Self {
@@ -48,32 +70,23 @@ impl Default for Seq128 {
     }
 }
 
-pub struct Seq128Iter<'a> {
-    seq: &'a mut Seq128,
+pub struct Seq128Iter {
+    seq: Seq128,
 }
 
-impl<'a> Iterator for Seq128Iter<'a> {
+impl Iterator for Seq128Iter {
     type Item = Vec<u8>;
 
     fn next(&mut self) -> Option<Self::Item> {
         Some(self.seq.step().to_vec())
     }
 }
-/*
-    Copyright 2026 RW Penney
 
-    Licensed under the Apache License, Version 2.0 (the "License");
-    you may not use this file except in compliance with the License.
-    You may obtain a copy of the License at
-
-       http://www.apache.org/licenses/LICENSE-2.0
-
-    Unless required by applicable law or agreed to in writing, software
-    distributed under the License is distributed on an "AS IS" BASIS,
-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-    See the License for the specific language governing permissions and
-    limitations under the License.
- */
+impl DataGenerator for Seq128 {
+    fn iter(&self) -> DataIterator {
+        Box::new(Seq128Iter { seq: *self })
+    }
+}
 
 
 #[cfg(test)]

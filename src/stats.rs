@@ -15,7 +15,8 @@
  */
 
 use digest::DynDigest;
-use crate::datagen::Seq128;
+use crate::{
+    datagen::DataIterator };
 
 /// Histogram of byte-counts derived from cryptographic hash of synthetic data
 #[derive(Clone, Debug)]
@@ -25,7 +26,8 @@ pub struct HashHistograms {
 }
 
 impl HashHistograms {
-    pub fn new(mut hasher: Box<dyn DynDigest>, n_iterations: usize) -> Self {
+    pub fn new(mut hasher: Box<dyn DynDigest>, data: DataIterator,
+               n_iterations: usize) -> Self {
         let hashlen = hasher.output_size();
 
         let mut byte_counts =
@@ -34,9 +36,7 @@ impl HashHistograms {
 
         let mut hash = vec![0u8; hashlen];
 
-        Seq128::default()
-            .iter()
-            .take(n_iterations)
+        data.take(n_iterations)
             .for_each(|buff| {
                 hasher.update(&buff);
                 hasher.finalize_into_reset(&mut hash)

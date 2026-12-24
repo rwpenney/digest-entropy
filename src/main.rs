@@ -16,6 +16,7 @@
 
 use digest::Digest;
 use digest_entropy::{
+    datagen::{ DataGenerator, Seq128 },
     stats::HashHistograms };
 
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, clap::ValueEnum)]
@@ -86,6 +87,7 @@ fn main() {
     let opts = Cli::parse();
 
     let algo = opts.algorithm.init();
-    let stats = HashHistograms::new(algo, opts.n_samples);
+    let dgen = Seq128::default().iter();
+    let stats = HashHistograms::new(algo, dgen, opts.n_samples);
     println!("{}", stats.report_entropies(2.0));
 }
