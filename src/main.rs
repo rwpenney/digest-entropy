@@ -66,5 +66,5 @@ fn main() {
 
     let algo = opts.algorithm.init();
     let stats = HashHistograms::new(algo, opts.n_samples);
-    println!("{}", stats.report_entropies("", 2.0));
+    println!("{}", stats.report_entropies(2.0));
 }

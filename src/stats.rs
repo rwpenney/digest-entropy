@@ -69,21 +69,36 @@ impl HashHistograms {
         // Note that net effect of fluctuations is second-order in the per-bin deviation
     }
 
-    pub fn report_entropies(&self, prefix: &str, scale: f64) -> String {
+    pub fn report_entropies(&self, scale: f64) -> String {
+        const TARGET_ENTROPY: f64 = 8.0;
+
         let dev0 = self.entropy_deviation();
         let thresh = scale * dev0;
 
-        self.entropies()
-            .into_iter()
-            .enumerate()
-            .map(|(idx, s)| { ( idx, s, (8f64 - s) > thresh ) })
-            .map(|(idx, s, suss)| {
-                format!("{prefix}{:>5} = {s:<20}{}",
-                        format!("S[{idx}]"),
-                        if suss { format!("{:.1}σ", (8f64 - s) / dev0) }
-                        else { String::default() }) })
-            .collect::<Vec<String>>()
-            .join("\n")
+        let stats =
+            self.entropies()
+                .into_iter()
+                .enumerate()
+                .map(|(idx, s)| { ( idx, s, (TARGET_ENTROPY - s) ) })
+                .collect::<Vec<_>>();
+
+        let mut lines = Vec::new();
+
+        lines.extend(
+            stats.iter()
+                 .map(|(idx, s, delta)| {
+                    let suss = *delta > thresh;
+                    format!("{:>5} = {s:<20}{}",
+                            format!("S[{idx}]"),
+                            if suss { format!("{:.1}σ", (8f64 - s) / dev0) }
+                            else { String::default() }) })
+        );
+
+        let (idx_max, _, delta_max) =
+            stats.iter().max_by(|i0, i1| i0.2.total_cmp(&i1.2)).unwrap();
+        lines.push(format!("Max@{idx_max}, delta={delta_max} vs O({dev0}); {:.2e} samples", self.n_iterations));
+
+        lines.join("\n")
     }
 
     /// Compute the entropy (in bits) of an arbitrary sequence of counts
