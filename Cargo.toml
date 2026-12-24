@@ -1,11 +1,11 @@
 [package]
 name = "digest-entropy"
-version = "0.0.6"
+version = "0.1.0"
 edition = "2024"
 authors = ["RW Penney"]
 readme = "README.md"
 license = "Apache-2.0"
-keywords = ["crypto", "hash"]
+keywords = ["crypto", "entropy", "hash"]
 categories = ["cryptography"]
 description = "Analysis of cryptographic hash-function entropy"
 

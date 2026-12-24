@@ -52,6 +52,7 @@ When one billion samples of SHA256 are analysed, a typical output is as follows:
     S[29] = 7.999999801113295
     S[30] = 7.999999801734289
     S[31] = 7.999999836474283
+    Max@28, delta=2.26e-7 vs O(2.56e-7); 1.000e9 samples
 
 As expected, there are no byte locations that have an entropy that deviate from 8-bits by more than one part in 4-million.
 

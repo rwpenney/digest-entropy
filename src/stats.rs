@@ -96,7 +96,7 @@ impl HashHistograms {
 
         let (idx_max, _, delta_max) =
             stats.iter().max_by(|i0, i1| i0.2.total_cmp(&i1.2)).unwrap();
-        lines.push(format!("Max@{idx_max}, delta={delta_max} vs O({dev0}); {:.2e} samples", self.n_iterations));
+        lines.push(format!("Max@{idx_max}, delta={delta_max:.2e} vs O({dev0:.2e}); {:.3e} samples", self.n_iterations));
 
         lines.join("\n")
     }

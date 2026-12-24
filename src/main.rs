@@ -71,7 +71,7 @@ impl DigestAlgo {
 #[command(version)]
 struct Cli {
     /// Number of hash sampls
-    #[arg(short='n', long, default_value_t=1000)]
+    #[arg(short='n', long, default_value_t=100000)]
     n_samples: usize,
 
     /// Hashing algorithm
