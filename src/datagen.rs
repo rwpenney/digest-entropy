@@ -83,6 +83,7 @@ impl DataGenerator for Seq128 {
 }
 
 
+/// Byte-array generator based on Gray sequence
 #[derive(Clone, Debug, Default)]
 pub struct Gray48 {
     n: u64,

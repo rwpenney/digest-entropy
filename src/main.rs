@@ -16,7 +16,7 @@
 
 use digest::Digest;
 use digest_entropy::{
-    datagen::{ DataGenerator, Seq128 },
+    datagen::{ DataGenerator, DataIterator, Gray48, Seq128 },
     stats::HashHistograms };
 
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, clap::ValueEnum)]
@@ -68,6 +68,23 @@ impl DigestAlgo {
     }
 }
 
+
+#[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, clap::ValueEnum)]
+enum DataGen {
+    Gray48,
+    Seq128,
+}
+
+impl DataGen {
+    pub fn init(&self) -> DataIterator {
+        match self {
+            Self::Gray48 => Gray48::default().iter(),
+            Self::Seq128 => Seq128::default().iter(),
+        }
+    }
+}
+
+
 #[derive(clap::Parser)]
 #[command(version)]
 struct Cli {
@@ -78,6 +95,10 @@ struct Cli {
     /// Hashing algorithm
     #[arg(short='a', long, value_enum, default_value_t=DigestAlgo::Sha1)]
     algorithm: DigestAlgo,
+
+    /// Input data generator
+    #[arg(short='g', long, value_enum, default_value_t=DataGen::Seq128)]
+    data_generator: DataGen,
 }
 
 
@@ -87,7 +108,7 @@ fn main() {
     let opts = Cli::parse();
 
     let algo = opts.algorithm.init();
-    let dgen = Seq128::default().iter();
+    let dgen = opts.data_generator.init();
     let stats = HashHistograms::new(algo, dgen, opts.n_samples);
     println!("{}", stats.report_entropies(2.0));
 }
