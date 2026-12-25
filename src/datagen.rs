@@ -14,6 +14,8 @@
     limitations under the License.
  */
 
+use crate::combinations::CombIterator;
+
 pub type DataIterator = Box<dyn Iterator<Item=Vec<u8>>>;
 
 pub trait DataGenerator {
@@ -107,6 +109,61 @@ impl DataGenerator for Gray48 {
 }
 
 
+/// Byte array formed from 2^512 power-set, typically having very low entropy
+///
+/// This will step through sequences of single bits, pairs or bits, etc.
+/// starting from all-zeros, and all ones, flipping small numbers of bits
+/// to the opposite state. As inputs to a cryptographic hash, this
+/// generates bit sequences that have almost no information content
+/// until one has consumed a very large number of such sequences.
+///
+/// See [CombIterator].
+#[derive(Clone, Debug)]
+pub struct Sparse {
+    buff: [u8; 64],
+    combinations: CombIterator,
+    invert: bool,
+}
+
+impl Default for Sparse {
+    fn default() -> Sparse {
+        Sparse {
+            buff: [0; 64],
+            combinations: CombIterator::new(512, 5),
+            invert: false,
+        }
+    }
+}
+
+impl Iterator for Sparse {
+    type Item = Vec<u8>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.invert {
+            self.invert = false;
+            self.buff.iter_mut()
+                     .for_each(|b| *b ^= 0xff);
+            Some(self.buff.to_vec())
+        } else {
+            self.combinations.next()
+                .map(|indices| {
+                    self.invert = true;
+                    self.buff.fill(0);
+                    indices.into_iter()
+                           .for_each(|i| {
+                                self.buff[i >> 3] |= 1 << (i & 0x07);
+                           });
+                    self.buff.to_vec()
+                })
+        }
+    }
+}
+
+impl DataGenerator for Sparse {
+    fn iter(&self) -> DataIterator { Box::new(self.clone()) }
+}
+
+
 #[cfg(test)]
 mod test {
     use super::*;
@@ -143,5 +200,50 @@ mod test {
         assert_eq!(seq[5], vec![0, 0, 0, 0, 0, 7]);
         assert_eq!(seq[6], vec![0, 0, 0, 0, 0, 5]);
         assert_eq!(seq[7], vec![0, 0, 0, 0, 0, 4]);
+    }
+
+    #[test]
+    fn sparse() {
+        let mut itr = Sparse::default().iter();
+        fn head(o: Option<Vec<u8>>) -> Option<Vec<u8>> {
+            o.map(|mut v| { v.resize(3, 0x0d); v })
+        }
+
+        assert_eq!(head(itr.next()), Some(vec![0, 0, 0]));
+        assert_eq!(head(itr.next()), Some(vec![0xff, 0xff, 0xff]));
+        assert_eq!(head(itr.next()), Some(vec![1, 0, 0]));
+        assert_eq!(head(itr.next()), Some(vec![0xfe, 0xff, 0xff]));
+        assert_eq!(head(itr.next()), Some(vec![2, 0, 0]));
+        assert_eq!(head(itr.next()), Some(vec![0xfd, 0xff, 0xff]));
+        assert_eq!(head(itr.next()), Some(vec![4, 0, 0]));
+        assert_eq!(head(itr.next()), Some(vec![0xfb, 0xff, 0xff]));
+
+        itr.nth(17).unwrap();
+
+        assert_eq!(head(itr.next()), Some(vec![0, 16, 0]));
+        assert_eq!(head(itr.next()), Some(vec![0xff, 0xef, 0xff]));
+
+        itr.nth(1024 - 8 - 18 - 1).unwrap();
+
+        assert_eq!(head(itr.next()), Some(vec![3, 0, 0]));
+        assert_eq!(head(itr.next()), Some(vec![0xfc, 0xff, 0xff]));
+        assert_eq!(head(itr.next()), Some(vec![5, 0, 0]));
+        assert_eq!(head(itr.next()), Some(vec![0xfa, 0xff, 0xff]));
+
+        itr.nth(512 * 511 - 5).unwrap();
+
+        assert_eq!(head(itr.next()), Some(vec![7, 0, 0]));
+        assert_eq!(head(itr.next()), Some(vec![0xf8, 0xff, 0xff]));
+        assert_eq!(head(itr.next()), Some(vec![11, 0, 0]));
+        assert_eq!(head(itr.next()), Some(vec![0xf4, 0xff, 0xff]));
+
+        /* A bit too costly, but is known to pass:
+        itr.nth(512 * 511 * 510 / 3 - 5).unwrap();
+
+        assert_eq!(head(itr.next()), Some(vec![15, 0, 0]));
+        assert_eq!(head(itr.next()), Some(vec![0xf0, 0xff, 0xff]));
+        assert_eq!(head(itr.next()), Some(vec![23, 0, 0]));
+        assert_eq!(head(itr.next()), Some(vec![0xe8, 0xff, 0xff]));
+        */
     }
 }
