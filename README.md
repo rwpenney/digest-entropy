@@ -56,6 +56,22 @@ When one billion samples of SHA256 are analysed, a typical output is as follows:
 
 As expected, there are no byte locations that have an entropy that deviate from 8-bits by more than one part in 4-million.
 
+In order to assess whether the statistical properties of the hashes differ
+significantly depending on the structure of the input data, one can switch
+between a variety of different synthetic data sources using the `--data-generator`
+command-line option. These cover cases such as:
+
+  * 128-bit vectors with very low probability of repetition
+    and quasi-random structure
+  * 512-bit vectors with very low entropy, typically consisting of
+    long runs of zeros or ones. This steps through all-zeros; all-ones;
+    a single one or zero amongst 511 zeros or ones;
+    two ones or two zeros selected amongst 510 zeros or ones; etc.
+    This is essentially exploring the power-set of a 512-element array.
+  * 48-bit vectors generated from a Gray code, such that successive inputs differ
+    in only a single bit, with initial inputs being mostly zeros;
+  * 16-bit vectors with bounded entropy, for demonstrating failure conditions
+
 
 ## License
 

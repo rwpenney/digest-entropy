@@ -23,6 +23,40 @@ pub trait DataGenerator {
 }
 
 
+/// Simple 16-bit deterministic sequence generator, to simulate low-entropy source
+#[derive(Clone, Debug)]
+pub struct Seq16 {
+    x: u16,
+}
+
+impl Seq16 {
+    pub fn step(&mut self) -> [u8; 2] {
+        self.x = self.x.wrapping_add(35951);
+        self.x.to_be_bytes()
+    }
+}
+
+impl Copy for Seq16 {}
+
+impl Default for Seq16 {
+    fn default() -> Self {
+        Seq16 { x: 0x9e7b }
+    }
+}
+
+impl Iterator for Seq16 {
+    type Item = Vec<u8>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        Some(self.step().to_vec())
+    }
+}
+
+impl DataGenerator for Seq16 {
+    fn iter(&self) -> DataIterator { Box::new(*self) }
+}
+
+
 /// Crude pseudo-random byte-array generator
 ///
 /// This is intended to produce a deterministic sequence of 16-byte arrays
@@ -168,6 +202,17 @@ impl DataGenerator for Sparse {
 mod test {
     use super::*;
     use std::collections::HashSet;
+
+    #[test]
+    fn seq16len() {
+        let xs0: HashSet<Vec<u8>> =
+            HashSet::from_iter(Seq16::default().iter().take(1<<16));
+        let xs1: HashSet<Vec<u8>> =
+            HashSet::from_iter(Seq16::default().iter().take(1<<17));
+
+        assert_eq!(xs0.len(), 1<<16);
+        assert_eq!(xs1.len(), 1<<16);
+    }
 
     #[test]
     fn seq128len() {

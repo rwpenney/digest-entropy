@@ -16,7 +16,7 @@
 
 use digest::Digest;
 use digest_entropy::{
-    datagen::{ DataGenerator, DataIterator, Gray48, Seq128 },
+    datagen::{ DataGenerator, DataIterator },
     stats::HashHistograms };
 
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, clap::ValueEnum)]
@@ -72,14 +72,21 @@ impl DigestAlgo {
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, clap::ValueEnum)]
 enum DataGen {
     Gray48,
+    Seq16,
     Seq128,
+    Sparse,
 }
 
 impl DataGen {
     pub fn init(&self) -> DataIterator {
+        use DataGen::*;
+        use digest_entropy::datagen;
+
         match self {
-            Self::Gray48 => Gray48::default().iter(),
-            Self::Seq128 => Seq128::default().iter(),
+            Gray48 => datagen::Gray48::default().iter(),
+            Seq16 => datagen::Seq16::default().iter(),
+            Seq128 => datagen::Seq128::default().iter(),
+            Sparse => datagen::Sparse::default().iter(),
         }
     }
 }
