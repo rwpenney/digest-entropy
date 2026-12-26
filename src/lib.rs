@@ -1,4 +1,4 @@
-mod combinations;
+pub mod combinations;
 pub mod datagen;
 pub mod stats;
 

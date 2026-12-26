@@ -171,7 +171,8 @@ mod test {
 
     #[test]
     fn seq128len() {
-        const N_STEPS: usize = 1 << 20;
+        const N_STEPS: usize =
+            if cfg!(feature="expensive-tests") { 1 << 25 } else { 1 << 20 };
 
         let mut seq = Seq128::default();
         let mut xs = HashSet::new();
@@ -237,13 +238,14 @@ mod test {
         assert_eq!(head(itr.next()), Some(vec![11, 0, 0]));
         assert_eq!(head(itr.next()), Some(vec![0xf4, 0xff, 0xff]));
 
-        /* A bit too costly, but is known to pass:
-        itr.nth(512 * 511 * 510 / 3 - 5).unwrap();
+        // A bit too costly, but is known to pass:
+        #[cfg(feature="expensive-tests")]
+        {   itr.nth(512 * 511 * 510 / 3 - 5).unwrap();
 
-        assert_eq!(head(itr.next()), Some(vec![15, 0, 0]));
-        assert_eq!(head(itr.next()), Some(vec![0xf0, 0xff, 0xff]));
-        assert_eq!(head(itr.next()), Some(vec![23, 0, 0]));
-        assert_eq!(head(itr.next()), Some(vec![0xe8, 0xff, 0xff]));
-        */
+            assert_eq!(head(itr.next()), Some(vec![15, 0, 0]));
+            assert_eq!(head(itr.next()), Some(vec![0xf0, 0xff, 0xff]));
+            assert_eq!(head(itr.next()), Some(vec![23, 0, 0]));
+            assert_eq!(head(itr.next()), Some(vec![0xe8, 0xff, 0xff]));
+        }
     }
 }
