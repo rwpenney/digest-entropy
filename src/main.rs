@@ -104,7 +104,7 @@ struct Cli {
     algorithm: DigestAlgo,
 
     /// Input data generator
-    #[arg(short='g', long, value_enum, default_value_t=DataGen::Seq128)]
+    #[arg(short='g', long, value_enum, default_value_t=DataGen::Sparse)]
     data_generator: DataGen,
 }
 
