@@ -28,7 +28,7 @@ a typical output is as follows:
      ...
     S[30] = 7.999999801734289
     S[31] = 7.999999836474283
-    Max@28, delta=2.26e-7 vs O(2.56e-7); 1.000e9 samples
+    Max@28, delta=2.26e-7 vs O(1.85e-7); 1.000e9 samples
 
 As expected, there are no byte locations that have an entropy that deviate from 8-bits by more than one part in 4-million.
 
@@ -66,7 +66,7 @@ entropy deviations (per byte) for some common crytpo hashes are as follows:
 | whirlpool  | 2.17e-7 |
 
 Theoretically, assuming Poisson-like statistics, one would expect these
-deviations to be about 2.56e-7 on this sample size.
+deviations to be about 1.85e-7 on this sample size.
 
 
 ## License

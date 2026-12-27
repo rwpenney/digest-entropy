@@ -65,7 +65,7 @@ impl HashHistograms {
 
     /// Estimate expected scale of fluctuations from perfect entropy
     pub fn entropy_deviation(&self) -> f64 {
-        256f64 / self.n_iterations as f64
+        256f64 / (2.0 * self.n_iterations as f64 * 2f64.ln())
         // Note that net effect of fluctuations is second-order in the per-bin deviation
     }
 
